@@ -1,0 +1,74 @@
+@WebApi_HostAddress = http://localhost:5015
+
+GET {{WebApi_HostAddress}}/api/gates
+Accept: application/json
+
+###
+
+GET {{WebApi_HostAddress}}/api/gates/11111111-1111-1111-1111-111111111111
+Accept: application/json
+
+###
+
+POST {{WebApi_HostAddress}}/api/gates
+Content-Type: application/json
+
+{
+  "name": "North Gate",
+  "type": "Entry",
+  "location": "North Entrance"
+}
+
+###
+
+POST {{WebApi_HostAddress}}/api/gates
+Content-Type: application/json
+
+{
+  "location": "2-1"
+}
+
+###
+
+PUT {{WebApi_HostAddress}}/api/gates/11111111-1111-1111-1111-111111111111
+Content-Type: application/json
+
+{
+  "name": "Main Gate",
+  "type": "Both"
+}
+
+###
+
+POST {{WebApi_HostAddress}}/api/gates/11111111-1111-1111-1111-111111111111/captures
+Content-Type: application/json
+
+{
+  "licensePlate": "KR 12345",
+  "brand": "Toyota",
+  "color": "Black",
+  "imagePath": "/images/car1.jpg",
+  "type": "Entry"
+}
+
+###
+
+GET {{WebApi_HostAddress}}/api/gates/11111111-1111-1111-1111-111111111111/captures?page=1&size=10
+Accept: application/json
+
+###
+
+POST {{WebApi_HostAddress}}/api/gates/99999999-9999-9999-9999-999999999999/captures
+Content-Type: application/json
+
+{
+  "licensePlate": "KR 12345",
+  "brand": "Toyota",
+  "color": "Black",
+  "imagePath": "/images/car1.jpg",
+  "type": "Entry"
+}
+
+###
+
+DELETE {{WebApi_HostAddress}}/api/gates/11111111-1111-1111-1111-111111111111/captures/<wstaw_capture_id>
