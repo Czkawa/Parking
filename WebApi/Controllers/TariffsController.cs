@@ -21,10 +21,7 @@ public class TariffsController(IParkingTariffService service) : ControllerBase
     public async Task<IActionResult> GetTariff(Guid id)
     {
         var dto = await service.GetById(id);
-        if (dto is null)
-        {
-            return NotFound();
-        }
+        if (dto is null) return NotFound();
 
         return Ok(dto);
     }
@@ -40,10 +37,7 @@ public class TariffsController(IParkingTariffService service) : ControllerBase
     public async Task<IActionResult> UpdateTariff(Guid id, [FromBody] UpdateTariffDto dto)
     {
         var result = await service.Update(id, dto);
-        if (result is null)
-        {
-            return NotFound();
-        }
+        if (result is null) return NotFound();
 
         return Ok(result);
     }
@@ -52,10 +46,7 @@ public class TariffsController(IParkingTariffService service) : ControllerBase
     public async Task<IActionResult> ActivateTariff(Guid id)
     {
         var result = await service.ChangeActiveStatus(id, true);
-        if (result is null)
-        {
-            return NotFound();
-        }
+        if (result is null) return NotFound();
 
         return Ok(result);
     }
@@ -64,10 +55,7 @@ public class TariffsController(IParkingTariffService service) : ControllerBase
     public async Task<IActionResult> DeactivateTariff(Guid id)
     {
         var result = await service.ChangeActiveStatus(id, false);
-        if (result is null)
-        {
-            return NotFound();
-        }
+        if (result is null) return NotFound();
 
         return Ok(result);
     }

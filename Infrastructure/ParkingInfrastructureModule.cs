@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Infrastructure;
@@ -22,7 +23,8 @@ public static class ParkingInfrastructureModule
 {
     public static IServiceCollection AddParkingEfModule(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         services.AddScoped<IVehicleRepository, EfVehicleRepository>();
         services.AddScoped<IParkingSessionRepository, EfParkingSessionRepository>();
@@ -31,8 +33,13 @@ public static class ParkingInfrastructureModule
         services.AddScoped<IParkingTariffRepository, EfParkingTariffRepository>();
         services.AddScoped<IParkingUnitOfWork, EfParkingUnitOfWork>();
 
-        services.AddDbContext<ParkingDbContext>(options =>
-            options.UseSqlite(configuration.GetConnectionString("ParkingDb")));
+        // SQLite tylko poza testami
+        if (!environment.IsEnvironment("Testing"))
+        {
+            services.AddDbContext<ParkingDbContext>(options =>
+                options.UseSqlite(
+                    configuration.GetConnectionString("ParkingDb")));
+        }
 
         services.AddIdentity<AppUser, AppRole>(options =>
             {
@@ -51,6 +58,7 @@ public static class ParkingInfrastructureModule
         services.AddScoped<IParkingTariffService, ParkingTariffService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IDataSeeder, ParkingDbSeeder>();
+
         return services;
     }
 
@@ -66,20 +74,26 @@ public static class ParkingInfrastructureModule
         services.AddSingleton<IParkingUnitOfWork, MemoryParkingUnitOfWork>();
         services.AddSingleton<IParkingGateService, ParkingGateService>();
         services.AddSingleton<IParkingTariffService, ParkingTariffService>();
+
         return services;
     }
-    
-    public static IServiceCollection AddJwt(this IServiceCollection services, JwtSettings jwtOptions)
+
+    public static IServiceCollection AddJwt(
+        this IServiceCollection services,
+        JwtSettings jwtOptions)
     {
         services
             .AddAuthentication(options =>
             {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultAuthenticateScheme =
+                    JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme =
+                    JwtBearerDefaults.AuthenticationScheme;
             })
             .AddJwtBearer(options =>
-                {
-                    options.TokenValidationParameters = new TokenValidationParameters
+            {
+                options.TokenValidationParameters =
+                    new TokenValidationParameters
                     {
                         ValidateIssuer = true,
                         ValidateAudience = true,
@@ -88,36 +102,40 @@ public static class ParkingInfrastructureModule
                         ValidIssuer = jwtOptions.Issuer,
                         ValidAudience = jwtOptions.Audience,
                         IssuerSigningKey = jwtOptions.GetSymmetricKey(),
-                        ClockSkew = TimeSpan.Zero // brak tolerancji czasu
+                        ClockSkew = TimeSpan.Zero
                     };
-                }
-            );
+            });
+
         services.AddAuthorization(options =>
         {
-            // Polityki oparte o role
-            // metoda RequireRole akceptuje dowolną liczbę parametrów typu string
-            options.AddPolicy(AppPolicies.AdminOnly.ToString(), policy =>
-                policy.RequireRole(UserRole.Administrator.ToString()));
+            options.AddPolicy(
+                AppPolicies.AdminOnly.ToString(),
+                policy => policy.RequireRole(
+                    UserRole.Administrator.ToString()));
 
-            options.AddPolicy(AppPolicies.RegisteredUser.ToString(), policy =>
-                policy.RequireRole(UserRole.Administrator.ToString(), UserRole.RegisteredUser.ToString()));
-    
-            // Polityka złożona — wymaga roli i aktywnego konta
-            options.AddPolicy(AppPolicies.ActiveUser.ToString(), policy =>
-                policy
+            options.AddPolicy(
+                AppPolicies.RegisteredUser.ToString(),
+                policy => policy.RequireRole(
+                    UserRole.Administrator.ToString(),
+                    UserRole.RegisteredUser.ToString()));
+
+            options.AddPolicy(
+                AppPolicies.ActiveUser.ToString(),
+                policy => policy
                     .RequireAuthenticatedUser()
-                    .RequireClaim("status", SystemUserStatus.Active.ToString()));
+                    .RequireClaim(
+                        "status",
+                        SystemUserStatus.Active.ToString()));
 
-            // Domyślna polityka — każdy zalogowany użytkownik
             options.DefaultPolicy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
                 .Build();
 
-            // Polityka fallback — stosowana gdy brak atrybutu [Authorize]
             options.FallbackPolicy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
                 .Build();
         });
+
         return services;
     }
 }

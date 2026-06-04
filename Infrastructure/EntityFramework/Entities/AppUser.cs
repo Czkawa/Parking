@@ -5,6 +5,8 @@ namespace Infrastructure.EntityFramework.Entities;
 
 public class AppUser : IdentityUser, ISystemUser
 {
+    public DateTime? LastLoginAt { get; private set; }
+    public DateTime? DeactivatedAt { get; private set; }
     public required string FirstName { get; set; }
     public required string LastName { get; set; }
     public required string FullName { get; set; }
@@ -12,8 +14,6 @@ public class AppUser : IdentityUser, ISystemUser
     public required string Department { get; set; }
     public SystemUserStatus Status { get; set; }
     public DateTime CreatedAt { get; set; }
-    public DateTime? LastLoginAt { get; private set; }
-    public DateTime? DeactivatedAt { get; private set; }
 
     public void Activate()
     {

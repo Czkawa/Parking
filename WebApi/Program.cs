@@ -7,7 +7,9 @@ using WebApi;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddAppCoreModule(builder.Configuration);
-builder.Services.AddParkingEfModule(builder.Configuration);
+builder.Services.AddParkingEfModule(
+    builder.Configuration,
+    builder.Environment);
 builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
@@ -28,10 +30,7 @@ if (app.Environment.IsDevelopment())
         .GetServices<IDataSeeder>()
         .OrderBy(s => s.Order);
 
-    foreach (var seeder in seeders)
-    {
-        await seeder.SeedAsync();
-    }
+    foreach (var seeder in seeders) await seeder.SeedAsync();
 }
 
 app.UseHttpsRedirection();
@@ -44,4 +43,4 @@ app.Run();
 
 public partial class Program
 {
-} 
+}

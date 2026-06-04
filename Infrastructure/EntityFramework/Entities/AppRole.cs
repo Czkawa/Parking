@@ -4,8 +4,6 @@ namespace Infrastructure.EntityFramework.Entities;
 
 public class AppRole : IdentityRole
 {
-    public string? Description { get; set; }
-
     public AppRole()
     {
     }
@@ -14,4 +12,6 @@ public class AppRole : IdentityRole
     {
         Description = description;
     }
+
+    public string? Description { get; set; }
 }

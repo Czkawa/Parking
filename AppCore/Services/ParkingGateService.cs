@@ -21,10 +21,7 @@ public class ParkingGateService(IParkingUnitOfWork unit) : IParkingGateService
     public async Task<ParkingGateDto?> GetById(Guid id)
     {
         var entity = await unit.Gates.FindByIdAsync(id);
-        if (entity is null)
-        {
-            return null;
-        }
+        if (entity is null) return null;
 
         return entity;
     }
@@ -32,10 +29,7 @@ public class ParkingGateService(IParkingUnitOfWork unit) : IParkingGateService
     public async Task<ParkingGateDto?> GetByName(string name)
     {
         var entity = await unit.Gates.GetByNameAsync(name);
-        if (entity is null)
-        {
-            return null;
-        }
+        if (entity is null) return null;
 
         return entity;
     }
@@ -52,10 +46,7 @@ public class ParkingGateService(IParkingUnitOfWork unit) : IParkingGateService
     public async Task<ParkingGateDto?> Update(Guid id, UpdateGateDto dto)
     {
         var entity = await unit.Gates.FindByIdAsync(id);
-        if (entity is null)
-        {
-            return null;
-        }
+        if (entity is null) return null;
 
         entity.Name = dto.Name;
         entity.Type = Enum.Parse<GateType>(dto.Type);
@@ -69,10 +60,7 @@ public class ParkingGateService(IParkingUnitOfWork unit) : IParkingGateService
     public async Task<ParkingGateDto?> ChangeOperationalStatus(Guid id, bool isOperational)
     {
         var entity = await unit.Gates.FindByIdAsync(id);
-        if (entity is null)
-        {
-            return null;
-        }
+        if (entity is null) return null;
 
         entity.IsOperational = isOperational;
         var result = await unit.Gates.UpdateAsync(entity);
@@ -84,10 +72,7 @@ public class ParkingGateService(IParkingUnitOfWork unit) : IParkingGateService
     public async Task<CameraCaptureDto> AddCapture(Guid gateId, CreateCameraCaptureDto dto)
     {
         var gate = await unit.Gates.FindByIdAsync(gateId);
-        if (gate is null)
-        {
-            throw new GateNotFoundException($"Gate with id={gateId} not found!");
-        }
+        if (gate is null) throw new GateNotFoundException($"Gate with id={gateId} not found!");
 
         var capture = new CameraCapture
         {
@@ -112,10 +97,7 @@ public class ParkingGateService(IParkingUnitOfWork unit) : IParkingGateService
     public async Task<PagedResult<CameraCaptureDto>?> GetCaptures(Guid gateId, int page, int size)
     {
         var gate = await unit.Gates.FindByIdAsync(gateId);
-        if (gate is null)
-        {
-            return null;
-        }
+        if (gate is null) return null;
 
         var result = await unit.Captures.GetByGateIdAsync(gateId);
         var items = result
@@ -130,16 +112,10 @@ public class ParkingGateService(IParkingUnitOfWork unit) : IParkingGateService
     public async Task<bool> RemoveCapture(Guid gateId, Guid captureId)
     {
         var gate = await unit.Gates.FindByIdAsync(gateId);
-        if (gate is null)
-        {
-            return false;
-        }
+        if (gate is null) return false;
 
         var capture = await unit.Captures.GetByGateIdAndCaptureIdAsync(gateId, captureId);
-        if (capture is null)
-        {
-            return false;
-        }
+        if (capture is null) return false;
 
         await unit.Captures.RemoveByIdAsync(captureId);
         gate.CameraCaptures.Remove(capture);

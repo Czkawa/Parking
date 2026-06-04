@@ -19,10 +19,7 @@ public class ParkingTariffService(IParkingUnitOfWork unit) : IParkingTariffServi
     public async Task<ParkingTariffDto?> GetById(Guid id)
     {
         var entity = await unit.Tariffs.FindByIdAsync(id);
-        if (entity is null)
-        {
-            return null;
-        }
+        if (entity is null) return null;
 
         return MapTariff(entity);
     }
@@ -39,10 +36,7 @@ public class ParkingTariffService(IParkingUnitOfWork unit) : IParkingTariffServi
     public async Task<ParkingTariffDto?> Update(Guid id, UpdateTariffDto dto)
     {
         var entity = await unit.Tariffs.FindByIdAsync(id);
-        if (entity is null)
-        {
-            return null;
-        }
+        if (entity is null) return null;
 
         entity.Name = dto.Name;
         entity.FreeParkingDuration = TimeSpan.FromMinutes(dto.FreeMinutes);
@@ -59,10 +53,7 @@ public class ParkingTariffService(IParkingUnitOfWork unit) : IParkingTariffServi
     public async Task<ParkingTariffDto?> ChangeActiveStatus(Guid id, bool isActive)
     {
         var entity = await unit.Tariffs.FindByIdAsync(id);
-        if (entity is null)
-        {
-            return null;
-        }
+        if (entity is null) return null;
 
         entity.IsActive = isActive;
         var result = await unit.Tariffs.UpdateAsync(entity);

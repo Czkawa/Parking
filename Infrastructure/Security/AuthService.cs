@@ -13,9 +13,9 @@ namespace Infrastructure.Security;
 
 public class AuthService : IAuthService
 {
-    private readonly UserManager<AppUser> _userManager;
     private readonly ParkingDbContext _context;
     private readonly JwtSettings _jwtOptions;
+    private readonly UserManager<AppUser> _userManager;
 
     public AuthService(
         UserManager<AppUser> userManager,
@@ -30,7 +30,7 @@ public class AuthService : IAuthService
     public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
     {
         var user = await _userManager.FindByEmailAsync(dto.Email)
-            ?? throw new Exception("Nieprawidłowy email lub hasło.");
+                   ?? throw new Exception("Nieprawidłowy email lub hasło.");
 
         if (!await _userManager.CheckPasswordAsync(user, dto.Password))
         {
@@ -38,15 +38,9 @@ public class AuthService : IAuthService
             throw new Exception("Nieprawidłowy email lub hasło.");
         }
 
-        if (user.Status != SystemUserStatus.Active)
-        {
-            throw new Exception("Konto jest nieaktywne.");
-        }
+        if (user.Status != SystemUserStatus.Active) throw new Exception("Konto jest nieaktywne.");
 
-        if (await _userManager.IsLockedOutAsync(user))
-        {
-            throw new Exception("Konto jest zablokowane.");
-        }
+        if (await _userManager.IsLockedOutAsync(user)) throw new Exception("Konto jest zablokowane.");
 
         await _userManager.ResetAccessFailedCountAsync(user);
         user.RegisterLogin(DateTime.UtcNow);
@@ -60,21 +54,18 @@ public class AuthService : IAuthService
         var principal = GetPrincipalFromExpiredToken(dto.AccessToken);
 
         var userId = principal.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? throw new Exception("Nieprawidłowy token.");
+                     ?? throw new Exception("Nieprawidłowy token.");
 
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception("Użytkownik nie istnieje.");
+                   ?? throw new Exception("Użytkownik nie istnieje.");
 
         var refreshToken = await _context.RefreshTokens
-            .FirstOrDefaultAsync(t =>
-                t.Token == dto.RefreshToken &&
-                t.UserId == userId)
-            ?? throw new Exception("Nieprawidłowy refresh token.");
+                               .FirstOrDefaultAsync(t =>
+                                   t.Token == dto.RefreshToken &&
+                                   t.UserId == userId)
+                           ?? throw new Exception("Nieprawidłowy refresh token.");
 
-        if (!refreshToken.IsActive)
-        {
-            throw new Exception("Refresh token wygasł lub został odwołany.");
-        }
+        if (!refreshToken.IsActive) throw new Exception("Refresh token wygasł lub został odwołany.");
 
         var newResponse = await GenerateAuthResponseAsync(user);
 
@@ -87,13 +78,10 @@ public class AuthService : IAuthService
     public async Task RevokeTokenAsync(string refreshToken)
     {
         var token = await _context.RefreshTokens
-            .FirstOrDefaultAsync(t => t.Token == refreshToken)
-            ?? throw new Exception(nameof(RefreshToken) + "Nie istnieje " + refreshToken);
+                        .FirstOrDefaultAsync(t => t.Token == refreshToken)
+                    ?? throw new Exception(nameof(RefreshToken) + "Nie istnieje " + refreshToken);
 
-        if (!token.IsActive)
-        {
-            throw new Exception("Token jest już nieaktywny.");
-        }
+        if (!token.IsActive) throw new Exception("Token jest już nieaktywny.");
 
         token.Revoke();
         await _context.SaveChangesAsync();
@@ -148,12 +136,12 @@ public class AuthService : IAuthService
             SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
-            issuer: _jwtOptions.Issuer,
-            audience: _jwtOptions.Audience,
-            claims: claims,
-            notBefore: DateTime.UtcNow,
-            expires: DateTime.UtcNow.AddMinutes(_jwtOptions.ExpirationInMinutes),
-            signingCredentials: credentials);
+            _jwtOptions.Issuer,
+            _jwtOptions.Audience,
+            claims,
+            DateTime.UtcNow,
+            DateTime.UtcNow.AddMinutes(_jwtOptions.ExpirationInMinutes),
+            credentials);
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
@@ -164,10 +152,7 @@ public class AuthService : IAuthService
             .Where(t => t.UserId == userId && t.RevokedAt == null)
             .ToListAsync();
 
-        foreach (var token in activeTokens)
-        {
-            token.Revoke();
-        }
+        foreach (var token in activeTokens) token.Revoke();
 
         var refreshToken = new RefreshToken
         {
@@ -202,9 +187,7 @@ public class AuthService : IAuthService
             !jwtToken.Header.Alg.Equals(
                 SecurityAlgorithms.HmacSha256,
                 StringComparison.OrdinalIgnoreCase))
-        {
             throw new Exception("Nieprawidłowy token.");
-        }
 
         return principal;
     }
