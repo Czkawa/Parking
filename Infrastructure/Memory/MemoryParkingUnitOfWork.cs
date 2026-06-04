@@ -6,12 +6,14 @@ public class MemoryParkingUnitOfWork(
     IVehicleRepository vehicles,
     IParkingSessionRepository sessions,
     IParkingGateRepository gates,
-    ICameraCaptureRepository captures) : IParkingUnitOfWork
+    ICameraCaptureRepository captures,
+    IParkingTariffRepository tariffs) : IParkingUnitOfWork
 {
     public IVehicleRepository Vehicles => vehicles;
     public IParkingGateRepository Gates => gates;
     public IParkingSessionRepository Sessions => sessions;
     public ICameraCaptureRepository Captures => captures;
+    public IParkingTariffRepository Tariffs => tariffs;
 
     public Task<int> SaveChangesAsync()
     {
@@ -31,5 +33,10 @@ public class MemoryParkingUnitOfWork(
     public Task RollbackTransactionAsync()
     {
         return Task.CompletedTask;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        return ValueTask.CompletedTask;
     }
 }

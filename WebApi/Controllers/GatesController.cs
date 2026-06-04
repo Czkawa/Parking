@@ -1,6 +1,8 @@
+using AppCore.Authorization;
 using AppCore.Interfaces;
 using AppCore.Dtos.Camera;
 using AppCore.Dtos.Gates;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers;
@@ -10,6 +12,7 @@ namespace WebApi.Controllers;
 public class GatesController(IParkingGateService service) : ControllerBase
 {
     [HttpGet]
+    [Authorize(Policy = nameof(AppPolicies.AdminOnly))]
     public async Task<IActionResult> GetAllGates([FromQuery] int page = 1, [FromQuery] int size = 10)
     {
         return Ok(await service.GetAllPaged(page, size));
@@ -28,6 +31,7 @@ public class GatesController(IParkingGateService service) : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = nameof(AppPolicies.AdminOnly))]
     public async Task<IActionResult> CreateGate([FromBody] CreateGateDto dto)
     {
         var result = await service.Add(dto);
@@ -35,9 +39,36 @@ public class GatesController(IParkingGateService service) : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize(Policy = nameof(AppPolicies.AdminOnly))]
     public async Task<IActionResult> UpdateGate(Guid id, [FromBody] UpdateGateDto dto)
     {
         var result = await service.Update(id, dto);
+        if (result is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(result);
+    }
+
+    [HttpPatch("{id:guid}/enable")]
+    [Authorize(Policy = nameof(AppPolicies.AdminOnly))]
+    public async Task<IActionResult> EnableGate(Guid id)
+    {
+        var result = await service.ChangeOperationalStatus(id, true);
+        if (result is null)
+        {
+            return NotFound();
+        }
+
+        return Ok(result);
+    }
+
+    [HttpPatch("{id:guid}/disable")]
+    [Authorize(Policy = nameof(AppPolicies.AdminOnly))]
+    public async Task<IActionResult> DisableGate(Guid id)
+    {
+        var result = await service.ChangeOperationalStatus(id, false);
         if (result is null)
         {
             return NotFound();

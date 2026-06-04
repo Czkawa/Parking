@@ -1,4 +1,5 @@
 using AppCore.Dtos.Tariffs;
+using AppCore.Enums;
 using FluentValidation;
 
 namespace AppCore.Validators;
@@ -19,5 +20,9 @@ public class CreateTariffValidator : AbstractValidator<CreateTariffDto>
 
         RuleFor(x => x.DailyMaxRate)
             .GreaterThanOrEqualTo(0).WithMessage("Maksymalna stawka dobowa nie może być ujemna.");
+
+        RuleFor(x => x.Type)
+            .Must(type => Enum.TryParse<TariffType>(type, out _))
+            .WithMessage("Niepoprawny typ taryfy.");
     }
 }

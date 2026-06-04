@@ -1,14 +1,14 @@
 using AppCore.Common;
-using AppCore.Dtos.Gates;
 using AppCore.Dtos.Camera;
+using AppCore.Dtos.Gates;
 using AppCore.Entities;
 using AppCore.Enums;
 using AppCore.Exceptions;
 using AppCore.Interfaces;
 
-namespace Infrastructure.Memory;
+namespace AppCore.Services;
 
-public class MemoryParkingGateService(IParkingUnitOfWork unit) : IParkingGateService
+public class ParkingGateService(IParkingUnitOfWork unit) : IParkingGateService
 {
     public async Task<PagedResult<ParkingGateDto>> GetAllPaged(int page, int size)
     {

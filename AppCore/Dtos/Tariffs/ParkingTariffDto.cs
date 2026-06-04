@@ -6,5 +6,6 @@ public record ParkingTariffDto(
     TimeSpan FreeParkingDuration,
     decimal HourlyRate,
     decimal DailyMaxRate,
-    bool IsActive
+    bool IsActive,
+    string Type
 );
