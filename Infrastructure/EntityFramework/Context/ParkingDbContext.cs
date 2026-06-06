@@ -1,23 +1,16 @@
 using AppCore.Entities;
 using AppCore.Enums;
 using AppCore.Interfaces;
+using Infrastructure.EntityFramework.Entities;
+using Infrastructure.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Infrastructure.EntityFramework.Entities;
-using Infrastructure.Security;
 
 namespace Infrastructure.EntityFramework.Context;
 
 public class ParkingDbContext : IdentityDbContext<AppUser, AppRole, string>
 {
-    public DbSet<Vehicle> Vehicles { get; set; }
-    public DbSet<ParkingGate> Gates { get; set; }
-    public DbSet<ParkingSession> Sessions { get; set; }
-    public DbSet<CameraCapture> CameraCaptures { get; set; }
-    public DbSet<ParkingTariff> Tariffs { get; set; }
-    public DbSet<RefreshToken> RefreshTokens { get; set; }
-
     public ParkingDbContext()
     {
     }
@@ -26,11 +19,19 @@ public class ParkingDbContext : IdentityDbContext<AppUser, AppRole, string>
     {
     }
 
+    public DbSet<Vehicle> Vehicles { get; set; }
+    public DbSet<ParkingGate> Gates { get; set; }
+    public DbSet<ParkingSession> Sessions { get; set; }
+    public DbSet<CameraCapture> CameraCaptures { get; set; }
+    public DbSet<ParkingTariff> Tariffs { get; set; }
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         if (!optionsBuilder.IsConfigured)
         {
-            optionsBuilder.UseSqlite("Data Source=/Users/julia/Downloads/Backend/Infrastructure/parking.db");
+            var env = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+            if (env != "Testing") optionsBuilder.UseSqlite("Data Source=parking.db");
         }
     }
 

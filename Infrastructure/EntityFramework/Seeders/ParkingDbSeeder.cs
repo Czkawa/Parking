@@ -19,10 +19,7 @@ public class ParkingDbSeeder(ParkingDbContext context, ILogger<ParkingDbSeeder> 
     private async Task SeedTariffsAsync()
     {
         var tariffId = Guid.Parse("aaaaaaaa-1111-2222-3333-bbbbbbbbbbbb");
-        if (await context.Tariffs.AnyAsync(t => t.Id == tariffId))
-        {
-            return;
-        }
+        if (await context.Tariffs.AnyAsync(t => t.Id == tariffId)) return;
 
         await context.Tariffs.AddAsync(new ParkingTariff
         {
@@ -42,10 +39,7 @@ public class ParkingDbSeeder(ParkingDbContext context, ILogger<ParkingDbSeeder> 
     private async Task SeedVehiclesAsync()
     {
         var vehicleId = Guid.Parse("bbbbbbbb-1111-2222-3333-cccccccccccc");
-        if (await context.Vehicles.AnyAsync(v => v.Id == vehicleId))
-        {
-            return;
-        }
+        if (await context.Vehicles.AnyAsync(v => v.Id == vehicleId)) return;
 
         await context.Vehicles.AddAsync(new Vehicle
         {

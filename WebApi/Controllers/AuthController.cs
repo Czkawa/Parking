@@ -12,8 +12,10 @@ public class AuthController : ControllerBase
 {
     private readonly IAuthService _authService;
 
-    public AuthController(IAuthService authService) =>
+    public AuthController(IAuthService authService)
+    {
         _authService = authService;
+    }
 
     /// <summary>Logowanie — zwraca access token i refresh token.</summary>
     [HttpPost("login")]
@@ -69,14 +71,14 @@ public class AuthController : ControllerBase
         // porównaj z kodem metody GenerateAccessToken w AuthService
         var user = new UserDto
         {
-            Id         = User.FindFirstValue(ClaimTypes.NameIdentifier)!,
-            Email      = User.FindFirstValue(ClaimTypes.Email)!,
-            FirstName  = User.FindFirstValue(ClaimTypes.GivenName)!,
-            LastName   = User.FindFirstValue(ClaimTypes.Surname)!,
-            FullName   = $"{User.FindFirstValue(ClaimTypes.GivenName)} {User.FindFirstValue(ClaimTypes.Surname)}",
+            Id = User.FindFirstValue(ClaimTypes.NameIdentifier)!,
+            Email = User.FindFirstValue(ClaimTypes.Email)!,
+            FirstName = User.FindFirstValue(ClaimTypes.GivenName)!,
+            LastName = User.FindFirstValue(ClaimTypes.Surname)!,
+            FullName = $"{User.FindFirstValue(ClaimTypes.GivenName)} {User.FindFirstValue(ClaimTypes.Surname)}",
             Department = User.FindFirstValue("department")!,
-            Status     = Enum.Parse<SystemUserStatus>(User.FindFirstValue("status")!),
-            Roles      = User.FindAll(ClaimTypes.Role).Select(c => c.Value)
+            Status = Enum.Parse<SystemUserStatus>(User.FindFirstValue("status")!),
+            Roles = User.FindAll(ClaimTypes.Role).Select(c => c.Value)
         };
 
         return Ok(user);

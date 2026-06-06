@@ -32,32 +32,21 @@ public class MemoryGenericRepository<T> : IGenericRepositoryAsync<T>
 
     public Task<T> AddAsync(T entity)
     {
-        if (entity.Id == Guid.Empty)
-        {
-            entity.Id = Guid.NewGuid();
-        }
+        if (entity.Id == Guid.Empty) entity.Id = Guid.NewGuid();
 
         if (_data.ContainsKey(entity.Id))
-        {
             throw new InvalidOperationException($"Entity with id {entity.Id} already exists.");
-        }
 
         _data[entity.Id] = entity;
-        
+
         return Task.FromResult(entity);
     }
 
     public Task<T> UpdateAsync(T entity)
     {
-        if (entity.Id == Guid.Empty)
-        {
-            throw new ArgumentException("Entity must have a valid Id.", nameof(entity));
-        }
+        if (entity.Id == Guid.Empty) throw new ArgumentException("Entity must have a valid Id.", nameof(entity));
 
-        if (!_data.ContainsKey(entity.Id))
-        {
-            throw new KeyNotFoundException($"Entity with id {entity.Id} not found.");
-        }
+        if (!_data.ContainsKey(entity.Id)) throw new KeyNotFoundException($"Entity with id {entity.Id} not found.");
 
         _data[entity.Id] = entity;
         return Task.FromResult(entity);
@@ -65,10 +54,7 @@ public class MemoryGenericRepository<T> : IGenericRepositoryAsync<T>
 
     public Task RemoveByIdAsync(Guid id)
     {
-        if (!_data.ContainsKey(id))
-        {
-            throw new KeyNotFoundException($"Entity with id {id} not found.");
-        }
+        if (!_data.ContainsKey(id)) throw new KeyNotFoundException($"Entity with id {id} not found.");
 
         _data.Remove(id);
         return Task.CompletedTask;

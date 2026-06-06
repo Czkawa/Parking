@@ -50,10 +50,7 @@ public class EfGenericRepository<T>(DbSet<T> set) : IGenericRepositoryAsync<T>
     public Task RemoveByIdAsync(Guid id)
     {
         var entity = set.Find(id);
-        if (entity is null)
-        {
-            return Task.CompletedTask;
-        }
+        if (entity is null) return Task.CompletedTask;
 
         set.Remove(entity);
         return Task.CompletedTask;
